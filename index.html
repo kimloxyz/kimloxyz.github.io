@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>invariant-scan — foundry invariant tests from your solidity contract</title>
+<title>invariant-scan: foundry invariant tests from your solidity contract</title>
 <meta name="description" content="Open-source tool that turns Solidity risk shapes into Foundry invariant tests. Try the detector in your browser: 11 rules, each finding names the invariant it threatens. Built in public, honest limits.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="invariant-scan">
-<meta property="og:description" content="Foundry invariant tests from your Solidity contract. Try the detector in your browser — nothing you paste leaves the page.">
+<meta property="og:description" content="Foundry invariant tests from your Solidity contract. Try the detector in your browser. Nothing you paste leaves the page.">
 <meta property="og:url" content="https://kimloxyz.github.io/">
 <meta property="og:image" content="https://kimloxyz.github.io/assets/hero.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@kimloxyz">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070a0d'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' fill='%2345d8e8' text-anchor='middle'%3E%E2%88%80%3C/text%3E%3C/svg%3E">
 <style>
-/* invariant-scan — one spacing scale, one radius family, quiet motion.
+/* invariant-scan: one spacing scale, one radius family, quiet motion.
    4px base: 8 12 16 24 32 48 72 104. Sections separated by hairlines,
    cards only where content is genuinely a unit. */
 :root{
@@ -35,14 +35,16 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);
  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:#155e6b;color:#fff}
 :focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:4px}
-/* thin dark scrollbars everywhere — no white tracks (user feedback) */
-*{scrollbar-width:thin;scrollbar-color:#31566b #090e13}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:#090e13}
-::-webkit-scrollbar-thumb{background:#31566b;border:2px solid #090e13;border-radius:99px}
-::-webkit-scrollbar-thumb:hover{background:var(--cy2)}
+/* dark scrollbars everywhere: no white tracks (user feedback), but
+   plainly visible: the first pass (#31566b on near-black) read as
+   "no scrollbar at all" in the scanner panes. */
+*{scrollbar-width:thin;scrollbar-color:#4d7d99 #0c141c}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#0c141c}
+::-webkit-scrollbar-thumb{background:#4d7d99;border:2px solid #0c141c;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#63a3c4}
 ::-webkit-scrollbar-thumb:active{background:var(--cy)}
-::-webkit-scrollbar-corner{background:#090e13}
+::-webkit-scrollbar-corner{background:#0c141c}
 a{color:var(--cy);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
@@ -161,24 +163,32 @@ nav .links a.gh:hover{border-color:var(--cy2);color:var(--cy)}
  padding:9px 20px;border-radius:var(--r-sm);cursor:pointer;font-size:14.5px;white-space:nowrap}
 #run:hover{background:#6fe3f0;box-shadow:0 6px 20px rgba(69,216,232,.2)}
 #run:active{transform:scale(.98)}
-.dgrid{display:grid;grid-template-columns:1.08fr .92fr;height:clamp(520px,72vh,640px)}
-.ed{position:relative;display:flex;border-right:1px solid var(--line);min-height:0;min-width:0}
-#gutter{flex:0 0 52px;padding:18px 0;overflow:hidden;text-align:right;font-family:var(--mono);
+/* grid-template-rows is load-bearing: without it the single implicit
+   row is auto-sized to the tallest content, so it grows past the fixed
+   height, .demo clips it with overflow:hidden, and neither pane ever
+   has anything to scroll (user: "tidak bisa di scroll?"). minmax(0,1fr)
+   pins the row to the panel; min-height:0 down the chain lets the
+   panes actually shrink to it. */
+.dgrid{display:grid;grid-template-columns:1.08fr .92fr;grid-template-rows:minmax(0,1fr);
+ height:clamp(520px,72vh,640px)}
+.ed{position:relative;display:flex;border-right:1px solid var(--line);min-height:0;min-width:0;overflow:hidden}
+#gutter{flex:0 0 52px;min-height:0;padding:18px 0;overflow:hidden;text-align:right;font-family:var(--mono);
  font-size:12.5px;line-height:20px;color:#546a7b;background:#090e13;user-select:none}
 #gutter div{padding-right:12px;height:20px;border-right:3px solid transparent}
 #gutter .critical{color:var(--crit);border-right-color:var(--crit);font-weight:700}
 #gutter .high{color:var(--high);border-right-color:var(--high);font-weight:700}
 #gutter .medium{color:var(--med);border-right-color:var(--med)}
-#code{flex:1;min-width:0;background:#090e13;color:#d5e3ec;border:0;outline:none;resize:none;
- padding:18px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre;overflow:auto;tab-size:4}
+#code{flex:1;min-width:0;min-height:0;background:#090e13;color:#d5e3ec;border:0;outline:none;resize:none;
+ padding:18px;font-family:var(--mono);font-size:13px;line-height:20px;white-space:pre;
+ overflow:auto;scrollbar-gutter:stable;tab-size:4}
 #code:focus{box-shadow:inset 0 0 0 1px var(--cy2)}
-.res{display:flex;flex-direction:column;min-width:0}
-#summary{padding:16px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);
+.res{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#summary{flex:none;padding:16px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);
  font-size:13.5px;color:var(--mut);line-height:1.8}
 #summary b{color:var(--tx);font-size:17px}
 #summary .c{color:var(--crit)}#summary .h{color:var(--high)}
 #summary .m{color:var(--med)}#summary .ok{color:var(--ok)}
-#findings{overflow-y:auto;padding:10px;flex:1;min-height:0}
+#findings{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:10px;flex:1 1 auto;min-height:0}
 .f{border:1px solid transparent;border-radius:12px;color:var(--tx);
  animation:fin .38s var(--ease) both;animation-delay:calc(var(--i,0)*38ms)}
 @keyframes fin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -218,8 +228,11 @@ pre{background:#070b0f;border:1px solid var(--line);border-radius:11px;padding:1
 .clean{padding:36px 24px;color:var(--mut);font-size:15px;animation:fin .35s var(--ease) both}
 .clean b{color:var(--ok);font-family:var(--mono)}
 @media(max-width:900px){
- .dgrid{grid-template-columns:1fr;height:auto}
+ /* stacked: rows back to content height, editor keeps its own fixed
+    height (and its internal scroll), findings flow with the page */
+ .dgrid{grid-template-columns:1fr;grid-template-rows:none;height:auto}
  .ed{border-right:0;border-bottom:1px solid var(--line);height:min(56vh,460px);min-height:320px}
+ .res{overflow:visible}
  #findings{overflow:visible;flex:none}
 }
 @media(max-width:640px){
@@ -329,8 +342,8 @@ footer .wrap{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
  <div class="wrap"><div class="inner">
   <div class="kick">open source · built in public · day 1: 2026-12-18</div>
   <h1>Foundry invariant tests, <span class="cy">generated from your contract.</span></h1>
-  <p class="lede">Slither and Aderyn already detect more than this ever will. What they don't hand you is the test — the invariant that should hold, and the handler that tries to break it. That's the part built here — in a day, with an AI agent typing. Proving it's any good is the slower part, and it's happening in public.</p>
-  <div class="status">status, honestly: v0.2.0 — generator, library, mcp server and ci all exist and run. first real measurement: 433 findings on 110,351 lines of openzeppelin, solady, seaport and erc721a, 0 confirmed bugs. the detector is noisy, recall is unmeasured, users: zero. that burn-down is the work now.</div>
+  <p class="lede">Slither and Aderyn detect more. This hands you the test.</p>
+  <div class="status">v0.2.0. 433 findings on 110,351 lines of OpenZeppelin, Solady, Seaport, ERC721A. 0 confirmed bugs. Recall unmeasured. Users: zero.</div>
   <div class="btns">
    <a class="btn primary" href="#try">Try the detector ↓</a>
    <a class="btn" href="https://github.com/kimloxyz/invariant-scan">Read the code</a>
@@ -348,7 +361,7 @@ footer .wrap{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
 <section id="try" class="rv">
  <div class="kick">try it in the browser</div>
  <h2>Paste a contract. See what threatens it.</h2>
- <p>This is the browser build of the detector — the same 11 rules as <span class="mono">invariant_scan.py</span>, ported to JavaScript and tested to produce identical findings on both examples. It runs entirely on this page; nothing you paste is uploaded. Click a finding to jump to the line, see its test sketch and copy it. Or take the challenge: a rewards pool with 9 findings in it, fixed by editing — it rescans as you type.</p>
+ <p>Same 11 rules as <span class="mono">invariant_scan.py</span>. Runs here. Nothing uploaded. Click a finding.</p>
  <div id="shared" hidden></div>
  <div class="demo">
   <div class="dbar">
@@ -357,7 +370,7 @@ footer .wrap{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
    <button class="tab" id="t-safe" aria-pressed="false">Safe.sol</button>
    <button class="tab" id="t-challenge" aria-pressed="false">challenge: fix it</button>
    <button class="tab" id="t-yours" aria-pressed="false">your code</button>
-   <button id="share" title="Copies a link with counts and rule ids only — never your code">share result</button>
+   <button id="share" title="Copies a link with counts and rule ids only. Never your code">share result</button>
    <button id="run">▶ run scan</button>
   </div>
   <div id="chal" hidden>
@@ -376,44 +389,42 @@ footer .wrap{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
    </div>
   </div>
  </div>
- <p class="small note">A pattern scanner, not an audit. A clean run means “none of these 11 shapes”, nothing more. The <a href="#limits">honest limits</a> are below, in full.</p>
+ <p class="small note">Pattern scanner, not an audit. <a href="#limits">Limits</a> below.</p>
 </section>
 
 <section id="how" class="rv">
  <div class="kick">how it works</div>
- <h2>From a warning to a test that can fail</h2>
+ <h2>Warning to test</h2>
  <div class="grid3">
   <div class="card"><div class="n">01 · detect <span class="tag ship">shipped</span></div>
    <h3>The shape</h3>
-   <p>Comments and strings are blanked out first, then 11 rules look for code shapes that have broken real protocols. Real output, line 21 of the example above:</p>
    <pre>[CRITICAL] IS002
 external call before state write
 msg.sender.call{value: amount}("");</pre></div>
   <div class="card"><div class="n">02 · name the invariant <span class="tag ship">shipped</span></div>
    <h3>What must always hold</h3>
-   <p>Every finding states why it breaks and the property under threat — not “possible reentrancy”, but:</p>
    <blockquote>sum of user balances never exceeds assets held, even mid-call</blockquote>
-   <p>That sentence is the part most devs skip writing. It's also the spec for the test.</p></div>
+   </div>
   <div class="card"><div class="n">03 · generate the test <span class="tag ship">shipped</span></div>
    <h3>A file you can run</h3>
-   <p><span class="mono">--emit-tests</span> writes the full Foundry suite — handlers, ghost variables, setUp wired, no forge-std needed. Surface-driven, so a clean contract still gets tests:</p>
+   <p><span class="mono">--emit-tests</span> writes the suite. No forge-std.</p>
    <pre>function invariant_solvency() public {
   assertGe(
     token.balanceOf(address(vault)),
     vault.totalBalances());
 }</pre>
-   <p>Measured with forge 1.11.0: vulnerable example <b>0 passed / 13 failed</b>, defensive rewrite <b>8 passed / 1 skipped</b> — the skip is a signature digest the generator refuses to guess. Both contracts are ours, which is why the corpus number above matters more.</p></div>
+   <p>Forge: vulnerable <b>0/13</b>. Safe <b>8 passed, 1 skipped</b>. Our contracts.</p></div>
  </div>
  <figure>
   <img src="assets/demo.gif" alt="Terminal recording of invariant-scan: 13 findings on the vulnerable example, 0 on the safe one, 11 unit tests passing" loading="lazy">
-  <figcaption>actual commands, actual output — including the “1 files” grammar bug, left in.</figcaption>
+  <figcaption>actual output.</figcaption>
  </figure>
 </section>
 
 <section id="library" class="rv">
  <div class="kick">the invariant library</div>
- <h2>“Which invariants does my protocol even have?”</h2>
- <p>That's the hard question, not running a scanner. Five suites exist — 21 invariants, a vulnerable/safe pair each, 16 tests passing on the safe contracts and 5 of 5 suites red on the vulnerable ones. Teaching contracts, with the gaps named: lending has a fixed price and no liquidation, the bridge a trusted relayer and no proof verification.</p>
+ <h2>21 invariants</h2>
+ <p>5 suites. Safe: 16 passed. Vulnerable: 5/5 red. Teaching contracts. Gaps in each README.</p>
  <div class="grid3">
   <div class="card"><div class="n">4 invariants · shipped</div><h3>Vault</h3>
    <ul><li>solvency, even mid-call</li><li>share-price monotonicity</li><li>deposit/withdraw round-trip</li><li>first-depositor inflation</li></ul></div>
@@ -426,7 +437,7 @@ msg.sender.call{value: amount}("");</pre></div>
   <div class="card"><div class="n">3 invariants · shipped</div><h3>Bridge</h3>
    <ul><li>minted ≤ locked</li><li>a nonce executes exactly once</li><li>replay shapes</li></ul></div>
   <div class="card"><div class="n">not built</div><h3>Start empty</h3>
-   <p><span class="mono" style="color:var(--cy)">--init invariants &lt;type&gt;</span> does not exist. Copying a suite out of <span class="mono">library/</span> works today; scaffolding gets built if a user asks, in an afternoon.</p></div>
+   <p><span class="mono">--init</span> does not exist. Copy from <span class="mono">library/</span>.</p></div>
  </div>
 </section>
 
@@ -434,9 +445,8 @@ msg.sender.call{value: amount}("");</pre></div>
  <div class="split">
   <div>
    <div class="kick">mcp for agents · shipped</div>
-   <h2>Agents write contracts now. Who checks them?</h2>
-   <p>Not the agent's opinion of itself. A read-only MCP server over stdio: source arrives as text, nothing is written, no subprocess runs, and <span class="mono">generate_tests</span> returns the real suite — 423 lines for the vulnerable example above.</p>
-   <p>Policy gates and signed receipts are not built. The demo still owed: an agent writes a vault, the generated tests fail, the agent fixes it until green — recorded for real, failures included, not staged.</p>
+   <h2>For agents</h2>
+   <p>Read-only MCP. Source as text. Nothing written. Agent demo still owed.</p>
   </div>
   <div>
    <pre aria-label="MCP tools, real output">$ python3 scripts/mcp_demo.py
@@ -458,37 +468,34 @@ text only, never a path</pre>
 <section id="roadmap" class="rv">
  <div class="kick">roadmap</div>
    <h2>Code took a day. Proving it won't.</h2>
-  <p>The first roadmap spread this over six seasons and 33 weeks. An AI agent does the typing, so that was theatre — the core was built on day 1 and the plan rewritten around the slow part: noise, recall, foreign contracts, users. Sessions Tuesday, Thursday, Saturday; every number from an actual run that day. Full list in <a href="https://github.com/kimloxyz/invariant-scan/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
+  <p><a href="https://github.com/kimloxyz/invariant-scan/blob/main/ROADMAP.md">ROADMAP.md</a></p>
   <div class="tl">
    <div class="season now"><h3>1 · Noise burn-down <span class="when">now</span></h3>
-    <p>IS005 and IS008 are 359 of the 433 corpus findings; IS011 was wrong 49 times out of 49. Fix, re-run the pinned corpus, publish the diff — per session, not per season.</p></div>
+    <p>IS005 + IS008 = 359 of 433. IS011 wrong 49/49. Fix. Re-run. Publish diff.</p></div>
    <div class="season"><h3>2 · Recall, measured</h3>
-    <p>A labelled vulnerable corpus, licenses checked, plus an AMM so IS006 stops being untested. Until then: detection power unmeasured, in the README.</p></div>
+    <p>Labelled vulnerable corpus. Until then, recall unmeasured.</p></div>
    <div class="season"><h3>3 · Contracts we didn't write</h3>
-    <p>The generator has never been pointed at foreign code. Count wired, skipped and won't-compile, fix the top wiring failures. CI also has to run on a real GitHub runner — it hasn't.</p></div>
+    <p>Generator on foreign code. Count wired, skipped, broken.</p></div>
    <div class="season"><h3>4 · Pages and cases</h3>
-    <p>One <span class="mono">/invariants/</span> page every Thursday to 2027-03-04, false positives included. A bug gallery where no case appears without a generated test that actually fails on it.</p></div>
+    <p>One <span class="mono">/invariants/</span> page weekly. Bug gallery, tests only.</p></div>
    <div class="season"><h3>5 · One real user</h3>
-    <p>First issue from a stranger, first repo that isn't ours, first bug caught that we didn't plant. None claimed before they happen. v1.0 when earned, with no date attached.</p></div>
+    <p>First stranger issue. First unplanted bug. v1.0 when earned.</p></div>
   </div>
  </section>
 
 <section id="journey" class="rv">
  <div class="kick">the journey</div>
- <h2>Day 1, and the correction</h2>
+ <h2>Day 1</h2>
  <div class="log">
   <div class="entry"><div class="d">day 1<br>2026-12-18</div><div>
-   <p>Shipped v0.1.0: 322 lines of stdlib Python, 11 rules, each finding carrying the threatened invariant and a test sketch. Vulnerable example 13 findings, defensive rewrite 0, 11 unit tests passing. 500 generated files / 33,500 lines in 784&nbsp;ms median — a throughput number, not a detection claim.</p>
-   <p>What broke: the ERC-4626 rule stayed silent on a vulnerable vault because <span class="mono">totalSupply += amount</span> matched the virtual-offset regex. Caught only because a test demanded every rule fire.</p>
+   <p>v0.1.0. 322 lines. 11 rules. 13 vs 0. One rule silently broken, caught by a test.</p>
   </div></div>
   <div class="entry"><div class="d">day 1, later<br>the pivot</div><div>
-   <blockquote>“bukannya scanner begitu sudah banyak?” — aren't there already plenty of scanners like this?</blockquote>
-   <p>Yes. Slither has real ASTs and dataflow, Aderyn is faster, Mythril does symbolic execution. A 322-line pattern scanner beats none of them. What survives the criticism: those tools stop at the warning. So detection was demoted to the small part inside, and the product became the test, the library, and the MCP server.</p>
-   <p class="small">Nothing shipped in that entry. A pivot is a decision, not a feature.</p>
+   <blockquote>“bukannya scanner begitu sudah banyak?”</blockquote>
+   <p>Yes. Detection demoted. Product: the test.</p>
   </div></div>
   <div class="entry"><div class="d">day 1, evening<br>the turbo build</div><div>
-   <p>Then the owner asked why code an AI types should take 33 weeks. It shouldn't. Generator, library, MCP, CI and the corpus all landed the same day: generated suite 0 passed / 13 failed on the vulnerable example, 8 passed / 1 skipped on the safe one; library 16 passing, 5 of 5 suites red on vulnerable.</p>
-   <p>And the number that matters: <b>433 findings on 110,351 lines of OpenZeppelin, Solady, Seaport and ERC721A, 0 confirmed bugs.</b> 49 criticals, wrong 49 times. Published as-is in <span class="mono">corpus/REPORT.md</span>. Code was a day; burning that down is the journey.</p>
+   <p>Core built same day. <b>433 findings, 0 bugs.</b> 49 criticals, wrong 49 times. In <span class="mono">corpus/REPORT.md</span>.</p>
   </div></div>
  </div>
 </section>
@@ -498,8 +505,7 @@ text only, never a path</pre>
   <div>
    <div class="kick">honest limits</div>
    <h2>What this is not</h2>
-   <p>Not an audit. Not a Slither replacement. The detector reads code shapes, not semantics: it will miss logic bugs, cross-contract flows, assembly, and anything hidden behind indirection, and it can false-positive on defensive code it doesn't recognize.</p>
-   <p>Generated tests only cover the invariants we know to write, with the standard names we know; skips are unwired invariants, not passes. 2,084 <span class="mono">assembly {</span> blocks in the corpus were invisible. A passing suite is evidence, not proof of safety. Use Slither or Aderyn for detection depth, and a human audit before real money.</p>
+   <p>Not an audit. Shapes, not semantics. Misses logic bugs, cross-contract flows, assembly. Skips are not passes. Use Slither or Aderyn for depth. Human audit before real money.</p>
   </div>
   <div>
    <div class="kick">run it</div>
@@ -513,7 +519,7 @@ python3 invariant_scan.py examples/Vulnerable.sol \
 python3 invariant_scan.py --json src/
 python3 scripts/mcp_demo.py</pre>
    </div>
-   <p class="small note">Exit codes: 0 clean at the threshold, 1 findings at or above <span class="mono">--fail-on</span>, 2 bad path. MIT licensed.</p>
+   <p class="small note">MIT.</p>
   </div>
  </div>
 </section>
@@ -532,14 +538,14 @@ python3 scripts/mcp_demo.py</pre>
 "use strict";
 const VULN = "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\ninterface IPool {\n    function getReserves() external view returns (uint112, uint112, uint32);\n}\n\n/// Deliberately vulnerable teaching contract. Do not deploy.\ncontract VulnerableVault {\n    mapping(address => uint256) public balances;\n    address[] public users;\n    address public owner;\n    address public treasury;\n    address public logic;\n    IPool public pool;\n    uint256 public totalSupply;\n    uint256 public totalAssets;\n\n    function withdraw(uint256 amount) external {\n        require(balances[msg.sender] >= amount);\n        msg.sender.call{value: amount}(\"\");\n        balances[msg.sender] -= amount;\n    }\n\n    function adminSweep() external {\n        require(tx.origin == owner);\n        treasury.call{value: address(this).balance}(\"\");\n    }\n\n    function executeLogic(bytes calldata data) external {\n        logic.delegatecall(data);\n    }\n\n    function accrue(uint256 x) external {\n        unchecked {\n            totalAssets += x * 1e18;\n        }\n    }\n\n    function spotPrice() external view returns (uint256) {\n        (uint112 r0, uint112 r1,) = pool.getReserves();\n        return uint256(r1) * 1e18 / uint256(r0);\n    }\n\n    function setTreasury(address next) external {\n        treasury = next;\n    }\n\n    function distribute() external {\n        for (uint256 i = 0; i < users.length; i++) {\n            balances[users[i]] += 1;\n        }\n    }\n\n    function convertToShares(uint256 assets) public view returns (uint256) {\n        return totalSupply == 0 ? assets : assets * totalSupply / totalAssets;\n    }\n\n    function claim(bytes32 hash, uint8 v, bytes32 r, bytes32 s) external {\n        address signer = ecrecover(hash, v, r, s);\n        require(signer == owner);\n        balances[msg.sender] += 1e18;\n    }\n\n    function mint(address to, uint256 amount) external {\n        balances[to] += amount;\n        totalSupply += amount;\n    }\n}\n";
 const SAFE = "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// The same surface, written defensively. Scanner should stay quiet.\ncontract SafeVault {\n    mapping(address => uint256) public balances;\n    mapping(address => uint256) public nonces;\n    address[] public users;\n    address public owner;\n    address public treasury;\n    uint256 public totalSupply;\n    uint256 public totalAssets;\n    uint256 public constant MAX_BATCH = 100;\n    bool private entered;\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"not owner\");\n        _;\n    }\n\n    modifier nonReentrant() {\n        require(!entered, \"reentered\");\n        entered = true;\n        _;\n        entered = false;\n    }\n\n    function withdraw(uint256 amount) external nonReentrant {\n        require(balances[msg.sender] >= amount);\n        balances[msg.sender] -= amount;\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"transfer failed\");\n    }\n\n    function setTreasury(address next) external onlyOwner {\n        require(next != address(0), \"zero\");\n        treasury = next;\n    }\n\n    function distribute(uint256 start) external onlyOwner {\n        uint256 end = start + MAX_BATCH;\n        if (end > users.length) end = users.length;\n        for (uint256 i = start; i < end; i++) {\n            balances[users[i]] += 1;\n        }\n    }\n\n    function convertToShares(uint256 assets) public view returns (uint256) {\n        return assets * (totalSupply + 1) / (totalAssets + 1);\n    }\n\n    function claim(bytes32 hash, uint8 v, bytes32 r, bytes32 s, uint256 deadline) external {\n        require(block.timestamp <= deadline, \"expired\");\n        uint256 nonce = nonces[msg.sender]++;\n        bytes32 digest = keccak256(abi.encode(hash, nonce, deadline));\n        address signer = ecrecover(digest, v, r, s);\n        require(signer == owner, \"bad sig\");\n        balances[msg.sender] += 1e18;\n    }\n\n    function mint(address to, uint256 amount) external onlyOwner {\n        balances[to] += amount;\n        totalSupply += amount;\n    }\n}\n";
-const YOURS = "// paste your contract here — it never leaves this page.\n// then hit run scan.\n\n";
+const YOURS = "// paste your contract here. It never leaves this page.\n// then hit run scan.\n\n";
 const code = document.getElementById("code"), gutter = document.getElementById("gutter"),
       box = document.getElementById("findings"), summary = document.getElementById("summary"),
       chal = document.getElementById("chal"), chalMsg = document.getElementById("chal-msg"),
       chalFill = document.getElementById("chal-fill");
 const CHALLENGE_TOTAL = scanSolidity(Landing.CHALLENGE).length;
 let marks = {}, mode = "t-vuln", lastFindings = [], lastLines = 0, debounce = 0;
-/* Edits survive tab switches, in memory only — pasted code is never
+/* Edits survive tab switches, in memory only: pasted code is never
    put in storage, a URL, or anywhere else. */
 const buffers = {"t-challenge": Landing.CHALLENGE, "t-yours": YOURS};
 
@@ -587,7 +593,7 @@ async function copyText(text, btn, okLabel){
     try{ ok = document.execCommand("copy"); }catch(__){}
     t.remove(); btn.focus();
   }
-  btn.textContent = ok ? okLabel : "copy failed — select it manually";
+  btn.textContent = ok ? okLabel : "copy failed. Select it manually";
   setTimeout(()=>{ btn.textContent = was; }, 1800);
   return ok;
 }
@@ -607,14 +613,14 @@ function drawChallenge(findings){
   const st = Landing.challengeStatus(code.value, findings);
   chalMsg.textContent = "";
   if(st.solved){
-    chalMsg.append(el("span","done","clean — solved."),
+    chalMsg.append(el("span","done","clean. Solved."),
       document.createTextNode(" All six functions still there, none of the 11 shapes left. That satisfies the scanner, not an audit; the next step is the invariant test."));
   } else if(st.missing.length){
     chalMsg.append(el("b",null, st.remaining + " findings remaining"),
-      document.createTextNode(" · missing: " + st.missing.join(", ") + " — deleting a function is not fixing it."));
+      document.createTextNode(" · missing: " + st.missing.join(", ") + ". Deleting a function is not fixing it."));
   } else if(st.remaining > CHALLENGE_TOTAL){
     chalMsg.append(el("b",null, st.remaining + " findings"),
-      document.createTextNode(" — " + (st.remaining - CHALLENGE_TOTAL) + " more than you started with. It happens."));
+      document.createTextNode(". " + (st.remaining - CHALLENGE_TOTAL) + " more than you started with. It happens."));
   } else {
     chalMsg.append(el("b",null, st.remaining + " of " + CHALLENGE_TOTAL + " findings remaining"),
       document.createTextNode(" · the modifiers and the batch cap you need are already in the contract."));
@@ -654,7 +660,7 @@ function run(){
     d.append(el("b",null,"0 findings."),
       document.createTextNode(st && st.missing.length
         ? " But " + st.missing.join(", ") + " " + (st.missing.length===1?"is":"are") + " gone, so the challenge is not solved yet."
-        : " None of the 11 shapes are in this code. That is all it means — logic bugs, cross-contract flows and assembly are invisible to a pattern scanner."));
+        : " None of the 11 shapes are in this code. That is all it means. Logic bugs, cross-contract flows and assembly are invisible to a pattern scanner."));
     box.appendChild(d); return;
   }
   findings.forEach((f,i)=>{
@@ -707,7 +713,7 @@ document.getElementById("share").addEventListener("click", e=>{
   const hash = Landing.encodeShare(s);      /* counts + rule ids only */
   history.replaceState(null, "", hash);
   const url = location.href.split("#")[0] + hash;
-  copyText(Landing.shareText(s, url), e.currentTarget, "copied — counts only, no code");
+  copyText(Landing.shareText(s, url), e.currentTarget, "copied. Counts only, no code");
 });
 document.getElementById("copy").addEventListener("click", e=>{
   copyText(document.getElementById("install").textContent, e.currentTarget, "copied");
@@ -719,7 +725,7 @@ document.getElementById("copy").addEventListener("click", e=>{
   const b = document.getElementById("shared");
   const rules = Object.keys(s.rules).map(r=>s.rules[r]>1 ? r+" x"+s.rules[r] : r).join(" ");
   b.append(el("span",null,
-    "shared summary (unverified — the code is not in the link): " +
+    "shared summary (unverified. The code is not in the link): " +
     s.total + (s.total===1?" finding":" findings") + " on " + s.lines + " lines" +
     (s.total ? " · " + [s.critical && s.critical+" critical", s.high && s.high+" high",
                         s.medium && s.medium+" medium"].filter(Boolean).join(", ") +
@@ -744,7 +750,7 @@ load("t-vuln", VULN);
 })();
 /* reveal + gentle hero parallax, both off for reduced motion.
    No count-up: the hero numbers include "13 failed / 8 passed" and
-   "433 findings, 0 bugs" — animating them would be decoration on
+   "433 findings, 0 bugs": animating them would be decoration on
    numbers that are meant to be read plainly. */
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
   document.documentElement.classList.add("js-anim");
