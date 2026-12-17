@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>invariant-scan — foundry invariant tests from your solidity contract</title>
+<meta name="description" content="v0.1.0 ships a small detector: 11 rules, each finding naming the threatened invariant. The test generator, invariant library and MCP server are the roadmap, built in public.">
+<link rel="canonical" href="https://kimlo.is-a.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kimlo.is-a.dev/">
+<meta property="og:title" content="invariant-scan">
+<meta property="og:description" content="Foundry invariant tests generated from your Solidity contract. v0.1.0 today is the detector; the generator is next.">
+<meta property="og:image" content="https://kimlo.is-a.dev/assets/invariant-scan-real-post1.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kimloxyz">
+<meta name="twitter:title" content="invariant-scan">
+<meta name="twitter:description" content="Foundry invariant tests generated from your Solidity contract. v0.1.0 today is the detector; the generator is next.">
+<meta name="twitter:image" content="https://kimlo.is-a.dev/assets/invariant-scan-real-post1.png">
+<style>
+:root{--bg:#050708;--panel:#0a0e10;--text:#d9e2e6;--muted:#a7b8be;--cyan:#7fd6e8;--line:#223037}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+ radial-gradient(60rem 28rem at 15% -10%,rgba(127,214,232,.10),transparent 60%),
+ radial-gradient(50rem 24rem at 90% 30%,rgba(90,120,130,.08),transparent 60%),
+ linear-gradient(180deg,transparent 60%,rgba(0,0,0,.55))}
+main,header,footer{position:relative;max-width:760px;margin:0 auto;padding:0 20px}
+header{padding-top:72px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:.2em 0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:1.05rem;color:var(--cyan);margin:3rem 0 .8rem;font-weight:600}
+p{margin:.8rem 0}
+a{color:var(--cyan)}
+a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.dim{color:var(--muted)}
+.lede{font-size:1.12rem}
+.status{border-left:2px solid var(--cyan);padding:.2rem 0 .2rem 1rem;margin:1.6rem 0}
+figure{margin:1.2rem 0}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px}
+figcaption{color:var(--muted);font-size:.85rem;margin-top:.5rem}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto;font-size:.82rem;line-height:1.55}
+code{font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+ul{padding-left:1.2rem}li{margin:.45rem 0}
+footer{color:var(--muted);font-size:.85rem;padding-top:3rem;padding-bottom:3rem;border-top:1px solid var(--line);margin-top:3.5rem}
+@media(max-width:560px){table{font-size:.8rem}th,td{padding:.4rem .3rem}header{padding-top:44px}}
+</style>
+</head>
+<body>
+<header>
+<p class="dim">@kimloxyz · built in public · day 1 was 2026-12-18</p>
+<h1>invariant-scan</h1>
+<p class="lede">runnable Foundry invariant tests, generated from your Solidity contract. that is the product i'm building. the small pattern scanner inside it just decides which invariants are worth testing.</p>
+<p>Slither and Aderyn already detect far more than this ever will — real ASTs, dataflow, years of rules. use them for detection. what they don't hand you is the test: the invariant that should hold, and the Foundry handler that tries to break it. writing that from scratch is the part most of us skip.</p>
+<div class="status">
+<p><strong>where it actually is:</strong> v0.1.0 ships the detector only. 11 rules, each finding naming the threatened invariant and a test sketch. the generator, the invariant library, and the MCP server for agents do not exist yet. they're the roadmap below, one increment at a time.</p>
+</div>
+<p><a href="https://github.com/kimloxyz/invariant-scan">github.com/kimloxyz/invariant-scan</a> · <a href="https://x.com/kimloxyz">x.com/kimloxyz</a></p>
+</header>
+
+<main>
+<section aria-labelledby="demo">
+<h2 id="demo">a real run</h2>
+<figure>
+<img src="assets/demo.gif" alt="Terminal recording of invariant-scan running on the example contracts" onerror="this.onerror=null;this.src='assets/invariant-scan-real-post1.png';this.alt='Real terminal screenshot of invariant-scan output on the example contracts';">
+<figcaption>actual output from the examples in the repo. nothing staged.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="numbers">
+<h2 id="numbers">the numbers, measured 2026-12-18</h2>
+<p>322 lines of Python, standard library only, no dependencies. 11 rules (IS001–IS011). 11 unit tests, passing.</p>
+<table>
+<caption class="dim" style="text-align:left;padding-bottom:.5rem">benchmark on my machine, 5 runs, median</caption>
+<thead><tr><th scope="col">corpus</th><th scope="col">files</th><th scope="col">lines</th><th scope="col">findings</th><th scope="col">median</th></tr></thead>
+<tbody>
+<tr><td>examples</td><td>2</td><td>134</td><td>13</td><td>10.3 ms</td></tr>
+<tr><td>generated variants</td><td>500</td><td>33,500</td><td>3,250</td><td>784 ms</td></tr>
+</tbody>
+</table>
+<p class="dim">the 500-file corpus is generated variants of the two examples, so that's a throughput number (~42,700 lines/sec), not a claim about real-world code. <code>examples/Vulnerable.sol</code> gives 13 findings (4 critical, 6 high, 3 medium); <code>examples/Safe.sol</code>, the same surface written defensively, gives 0. i wrote both files, so weigh that accordingly.</p>
+</section>
+
+<section aria-labelledby="run">
+<h2 id="run">run it</h2>
+<pre><code>python3 invariant_scan.py src/                 # text report
+python3 invariant_scan.py --json src/          # machine readable
+python3 invariant_scan.py --md report.md src/  # markdown report too
+python3 invariant_scan.py --rules              # rule list
+python3 invariant_scan.py --fail-on medium src/</code></pre>
+<p class="dim">exit codes: <code>0</code> clean at the threshold, <code>1</code> findings at or above <code>--fail-on</code> (default <code>high</code>), <code>2</code> bad path.</p>
+</section>
+
+<section aria-labelledby="finding">
+<h2 id="finding">what a finding looks like</h2>
+<p>first two findings from <code>python3 invariant_scan.py examples/</code>, copied exactly:</p>
+<pre><code>examples/Vulnerable.sol:21  [HIGH] IS001 unchecked low-level call
+    msg.sender.call{value: amount}("");
+    why: a failed call returns false instead of reverting, so accounting continues as if value moved when it did not
+    invariant: every external value transfer either succeeds or the whole transaction reverts
+    foundry: function invariant_callsSettle() public { assertEq(vault.totalPaid(), paidGhost); }
+
+examples/Vulnerable.sol:21  [CRITICAL] IS002 external call before state write (reentrancy shape)
+    msg.sender.call{value: amount}("");
+    why: the callee gets control while balances still show the old value, so a second entry spends the same balance again
+    invariant: sum of user balances never exceeds assets held, even mid-call
+    foundry: function invariant_solvency() public { assertGe(token.balanceOf(address(vault)), vault.totalBalances()); }
+
+13 findings in 2 files (134 lines): 4 critical, 6 high, 3 medium</code></pre>
+<p class="dim">today that foundry line is a sketch. season 1 turns it into a file you can run.</p>
+</section>
+
+<section aria-labelledby="roadmap">
+<h2 id="roadmap">roadmap, by season</h2>
+<p>one small increment per build session. the bar for every generated test: it fails on the vulnerable example and passes on the defensive rewrite. a test that can't do both doesn't ship as done.</p>
+<ul>
+<li><strong>season 1 — test generator core (v0.2.0).</strong> <code>--emit-tests</code>, handler scaffolding with ghost variables, then the proof: the generated vault suite failing on Vulnerable.sol and passing on Safe.sol.</li>
+<li><strong>season 2 — invariant library (v0.3.0).</strong> suites per protocol type: AMM, lending, staking, bridge. because "which invariants does a vault even have" is the hard question.</li>
+<li><strong>season 3 — MCP for agents (v0.4.0).</strong> a read-only MCP server so a coding agent can check its own contract with real tests instead of grading its own homework.</li>
+<li><strong>season 4 — CI + adoption (v0.5.0).</strong> GitHub Action, SARIF, pre-commit, baseline mode for legacy repos.</li>
+<li><strong>season 5 — real corpus + exploit fixtures (v0.6.0).</strong> pinned public repos, recreated past bug shapes, false positives published and burned down.</li>
+<li><strong>season 6 — dashboard + v1.0.</strong> report site from real JSON, config/CLI freeze, every README claim re-measured.</li>
+</ul>
+<p class="dim">new detection rules only get built when a generated test needs one. full list in ROADMAP.md in <a href="https://github.com/kimloxyz/invariant-scan">the repo</a>.</p>
+</section>
+
+<section aria-labelledby="limits">
+<h2 id="limits">limits, plainly</h2>
+<p>the detector is a pattern scanner, not an audit, and not a Slither replacement. it reads code shapes, not semantics. it will miss logic bugs, cross-contract flows, assembly, and anything hidden behind indirection, and it can false-positive on defensive code it does not recognize. a clean run means "none of these 11 shapes", nothing more.</p>
+<p>generated tests, when they exist, will only cover the invariants we know to write. a passing suite is evidence, not proof of safety.</p>
+<p>day 1 already had a bug worth mentioning: the ERC-4626 rule stayed silent on a vulnerable vault because a supply increment matched the virtual-offset regex. a test that demanded every rule fire caught it. that kind of thing goes in the log too.</p>
+</section>
+
+<section aria-labelledby="links">
+<h2 id="links">follow along</h2>
+<p>code, roadmap and journey log: <a href="https://github.com/kimloxyz/invariant-scan">github.com/kimloxyz/invariant-scan</a><br>
+build notes, including what breaks: <a href="https://x.com/kimloxyz">@kimloxyz on X</a></p>
+</section>
+</main>
+
+<footer>
+<p>invariant-scan · day 1: 2026-12-18 · MIT · no tracking on this page</p>
+</footer>
+</body>
+</html>
