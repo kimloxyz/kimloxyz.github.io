@@ -10,7 +10,7 @@ pragma solidity ^0.8.24;
 
 /// The challenge: a rewards pool with real bugs in it.
 /// Edit it until the scan is clean. The modifiers and the batch
-/// cap you need are already here — they are just not used yet.
+/// cap you need are already here: they are just not used yet.
 /// Deleting a function does not count as fixing it.
 contract RewardPool {
     mapping(address => uint256) public balances;
@@ -139,7 +139,7 @@ function shareText(s, url) {
   const head = s.total === 0
     ? "invariant-scan: 0 findings on " + s.lines + " lines (11 shapes checked, not an audit)"
     : "invariant-scan: " + s.total + " finding" + (s.total === 1 ? "" : "s") +
-      " on " + s.lines + " lines — " +
+      " on " + s.lines + " lines: " +
       [s.critical && s.critical + " critical", s.high && s.high + " high",
        s.medium && s.medium + " medium"].filter(Boolean).join(", ") +
       (rules ? " (" + rules + ")" : "");
@@ -150,7 +150,7 @@ function shareText(s, url) {
 function sketchText(f) {
   return "// " + f.rule + " " + f.title + " (line " + f.line + ")\n" +
          "// invariant: " + f.invariant + "\n" +
-         "// sketch from invariant-scan — wire setUp/handlers to your contract\n" +
+         "// sketch from invariant-scan: wire setUp/handlers to your contract\n" +
          f.foundry + "\n";
 }
 
